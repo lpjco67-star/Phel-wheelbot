@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHEL WHEEL BOT</title>
+<style>
+body{font-family:Arial,sans-serif;background:#101827;color:white;margin:0;padding:20px}
+.container{max-width:650px;margin:auto}
+h1{color:#42d392;text-align:center}
+.card{background:#1e293b;padding:18px;border-radius:12px;margin:15px 0}
+button{background:#42d392;color:#102018;border:0;padding:12px 18px;border-radius:8px;font-weight:bold}
+li{padding:8px;border-bottom:1px solid #39465a}
+.small{color:#b8c4d6;font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1> PHEL WHEEL BOT </h1>
+<p class="small">Suivi des résultats TVBET WHEEL</p>
+<div class="card">
+<h2>Derniers résultats</h2>
+<button onclick="charger()">Actualiser</button>
+<p id="etat">Chargement...</p>
+<ul id="liste"></ul>
+</div>
+<div class="card">
+<h2>Fréquence des numéros</h2>
+<p class="small">Fréquences observées dans les résultats récupérés.</p>
+<ul id="frequences"></ul>
+</div>
+<p class="small">Les statistiques décrivent le passé et ne prédisent pas le prochain résultat.</p>
+</div>
+<script>
+async function charger(){
+ const etat=document.getElementById("etat");
+ const liste=document.getElementById("liste");
+ const freq=document.getElementById("frequences");
+ etat.textContent="Récupération des résultats...";
+ liste.innerHTML="";
+ freq.innerHTML="";
+ try{
+  const r=await fetch("/api/results");
+  const data=await r.json();
+  if(!data.ok) throw new Error(data.error||"Résultats indisponibles");
+  const comptes={};
+  data.results.forEach(x=>{
+   const n=String(x.number);
+   comptes[n]=(comptes[n]||0)+1;
+   const li=document.createElement("li");
+   li.textContent=(x.time||"") + " — Numéro : " + n;
+   liste.appendChild(li);
+  });
+  Object.entries(comptes).sort((a,b)=>b[1]-a[1]).forEach(([n,c])=>{
+   const li=document.createElement("li");
+   li.textContent="Numéro "+n+" : "+c+" fois";
+   freq.appendChild(li);
+  });
+  etat.textContent=data.results.length+" résultats récupérés.";
+ }catch(e){
+  etat.textContent="Erreur : "+e.message;
+ }
+}
+charger();
+</script>
+</body>
+</html>
